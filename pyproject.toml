@@ -1,0 +1,26 @@
+[project]
+name = "anomaly-detector"
+version = "1.0.0"
+description = "Stateless anomaly detection over HTTP, against a forecast or recent history"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.8", "prometheus-client>=0.20"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/anomaly_detector"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx`"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

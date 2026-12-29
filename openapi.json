@@ -1,0 +1,394 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "anomaly-detector",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/healthz": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Healthz",
+    "operationId": "healthz_healthz_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Healthz Healthz Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/readyz": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Readyz",
+    "operationId": "readyz_readyz_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Readyz Readyz Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/version": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Version ",
+    "operationId": "version__version_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Version  Version Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/detect": {
+   "post": {
+    "summary": "Post Detect",
+    "operationId": "post_detect_v1_detect_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DetectRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DetectResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "DetectRequest": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "forecast-residual",
+       "robust-mad"
+      ],
+      "title": "Mode"
+     },
+     "series_id": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:\\-]+$",
+      "title": "Series Id"
+     },
+     "unit": {
+      "type": "string",
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Unit"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "observed": {
+      "type": "number",
+      "title": "Observed"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "history": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array",
+        "maxItems": 4096
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "History"
+     },
+     "previous_high": {
+      "items": {
+       "type": "boolean"
+      },
+      "type": "array",
+      "maxItems": 59,
+      "title": "Previous High"
+     },
+     "rule": {
+      "$ref": "#/components/schemas/DetectRule"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "mode",
+     "series_id",
+     "unit",
+     "at",
+     "observed"
+    ],
+    "title": "DetectRequest"
+   },
+   "DetectResponse": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "suspect",
+       "confirmed"
+      ],
+      "title": "Status"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "high",
+       "low",
+       "none"
+      ],
+      "title": "Direction"
+     },
+     "threshold": {
+      "type": "number",
+      "title": "Threshold"
+     },
+     "excess": {
+      "type": "number",
+      "title": "Excess"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "high_count": {
+      "type": "integer",
+      "title": "High Count"
+     },
+     "window": {
+      "type": "integer",
+      "title": "Window"
+     },
+     "reason_code": {
+      "type": "string",
+      "title": "Reason Code"
+     },
+     "detector_revision": {
+      "type": "string",
+      "title": "Detector Revision"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status",
+     "direction",
+     "threshold",
+     "excess",
+     "score",
+     "high_count",
+     "window",
+     "reason_code",
+     "detector_revision"
+    ],
+    "title": "DetectResponse"
+   },
+   "DetectRule": {
+    "properties": {
+     "delta": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Delta",
+      "default": 80
+     },
+     "epsilon": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "Epsilon",
+      "default": 10
+     },
+     "k": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "K",
+      "default": 3
+     },
+     "n": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "N",
+      "default": 4
+     },
+     "mad_threshold": {
+      "type": "number",
+      "maximum": 100.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Mad Threshold",
+      "default": 3.5
+     },
+     "min_samples": {
+      "type": "integer",
+      "maximum": 4096.0,
+      "minimum": 3.0,
+      "title": "Min Samples",
+      "default": 20
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DetectRule"
+   },
+   "ErrorBody": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "retryable": {
+      "type": "boolean",
+      "title": "Retryable",
+      "default": false
+     },
+     "trace_id": {
+      "type": "string",
+      "title": "Trace Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "trace_id"
+    ],
+    "title": "ErrorBody"
+   },
+   "Reference": {
+    "properties": {
+     "forecast_id": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:\\-]+$",
+      "title": "Forecast Id"
+     },
+     "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Issued At"
+     },
+     "target_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Target At"
+     },
+     "p10": {
+      "type": "number",
+      "title": "P10"
+     },
+     "p50": {
+      "type": "number",
+      "title": "P50"
+     },
+     "p90": {
+      "type": "number",
+      "title": "P90"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "forecast_id",
+     "issued_at",
+     "target_at",
+     "p10",
+     "p50",
+     "p90"
+    ],
+    "title": "Reference"
+   }
+  }
+ }
+}
