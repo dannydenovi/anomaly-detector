@@ -27,6 +27,19 @@ curl localhost:8080/v1/detect -H 'content-type: application/json' -d '{
   "previous_high": [true, true], "rule": {"delta": 10, "epsilon": 2, "k": 2, "n": 3}}'
 ```
 
-The answer has the `status`, the `threshold` that was applied and a `score`. Your application keeps the previous flags and sends them as `previous_high`. The full contract is in [openapi.json](openapi.json).
+The answer has the `status`, the `threshold` that was applied and a `score`. Your application keeps the previous flags and sends them as `previous_high`.
+
+| Endpoint | Use |
+|---|---|
+| `POST /v1/detect` | Judge one reading |
+| `GET /healthz`, `GET /readyz`, `GET /version` | Liveness, readiness, version |
+| `GET /docs` | Interactive documentation |
+The full contract is in [openapi.json](openapi.json).
+
+## Test
+
+```
+uv sync && uv run pytest
+```
 
 The service has no authentication: keep it on a private network.
