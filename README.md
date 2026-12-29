@@ -43,3 +43,12 @@ uv sync && uv run pytest
 ```
 
 The service has no authentication: keep it on a private network.
+
+## Related repositories
+
+| Repository | How it relates |
+|---|---|
+| [forecast-service](https://github.com/dannydenovi/forecast-service) | Produces the forecasts that `forecast-residual` mode compares with |
+| [TEMA-Offloading](https://github.com/dannydenovi/TEMA-Offloading) | Uses both services to move a wildfire detector away from overloaded machines |
+
+This service needs neither of them and works on its own.
